@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org). A change that makes an existing spec fail to build is a major version.
 
+## 1.1.0 - 2026-12-28
+
+- Large diagrams are the user's choice: past about 30 pieces the agent recommends splitting and asks, instead of splitting on its own.
+- Large specs build much faster (500 pieces: from about 10 seconds to 1.5).
+- The docs say how to draw architectures outside AWS.
+
 ## 1.0.0 - 2026-12-28
 
 First release.

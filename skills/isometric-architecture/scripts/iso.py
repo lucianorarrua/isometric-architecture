@@ -12,7 +12,7 @@ import base64, hashlib, io, json, math, os, pathlib, re, sys, tarfile, urllib.re
 from html import escape
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 # AWS's icon terms cover using the icons in diagrams, not republishing the set, so it is fetched instead of bundled.
 ICONS_VERSION = "3.3.0"
 ICONS_URL = f"https://registry.npmjs.org/aws-icons/-/aws-icons-{ICONS_VERSION}.tgz"
@@ -201,7 +201,7 @@ class Spec:
         shown = used | {i for f in self.raw.get("flows", []) for i in f.get("pieces", []) + [k for s in f["steps"] for k in s.get("pieces", [])]}
         for i in ids:
             if i not in shown: self.warn(f"piece '{i}' has no edge and is in no flow")
-        if len(ids) > 30: self.warn(f"{len(ids)} pieces: above 30 it stops reading at a glance; split it into two diagrams")
+        if len(ids) > 30: self.warn(f"{len(ids)} pieces: it builds fine, but the full view gets crowded past about 30 and people will zoom and pan; confirm the user wants one large diagram")
         for f in self.raw.get("flows", []):
             if len(f["steps"]) > 6: self.warn(f"flow {f['name']}: more than 6 steps")
 
@@ -233,11 +233,16 @@ class Spec:
     # ---- drawing
     def order(self):
         """Painter's order: a piece is drawn after everything behind it."""
-        left, out = dict.fromkeys(self.pieces), []
+        ids = list(self.pieces); boxes = [self.box(i) for i in ids]; n = len(ids)
         behind = lambda a, b: a[2] <= b[0] or a[3] <= b[1]   # a is behind b
+        front, waiting = [[] for _ in ids], [0] * n          # who each piece hides behind, and how many it waits for
+        for a in range(n):
+            for b in range(n):
+                if a != b and behind(boxes[a], boxes[b]) and not behind(boxes[b], boxes[a]): front[a].append(b); waiting[b] += 1
+        left, out = sorted(range(n), key=lambda k: (sum(boxes[k]), k)), []
         while left:
-            free = [i for i in left if not any(j != i and behind(self.box(j), self.box(i)) and not behind(self.box(i), self.box(j)) for j in left)] or list(left)
-            i = min(free, key=lambda k: sum(self.box(k))); out.append(i); del left[i]
+            k = next((k for k in left if waiting[k] <= 0), left[0]); left.remove(k); out.append(ids[k])
+            for b in front[k]: waiting[b] -= 1
         return out
 
     def _plane(self, x, y, z, w, inner):

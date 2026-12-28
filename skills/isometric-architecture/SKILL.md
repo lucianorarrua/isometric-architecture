@@ -1,9 +1,9 @@
 ---
 name: isometric-architecture
-description: Draws a Cloudcraft-style isometric architecture diagram as one self-contained interactive HTML file (plus a PNG for slides), with official AWS icons, network zones, guided flows and per-piece detail. Use when the user asks for an isometric, 3D or visual diagram of a cloud or system architecture, a diagram to present in a meeting, or to change one made with this skill ("draw the AWS diagram of this project", "something like Cloudcraft", "add a WAF to the diagram"). Not for Mermaid diagrams inside docs, sequence diagrams or ERDs.
+description: Draws a Cloudcraft-style isometric architecture diagram as one self-contained interactive HTML file (plus a PNG for slides), with official AWS icons (or generic and custom ones for any other platform), network zones, guided flows and per-piece detail. Use when the user asks for an isometric, 3D or visual diagram of a cloud or system architecture, a diagram to present in a meeting, or to change one made with this skill ("draw the AWS diagram of this project", "something like Cloudcraft", "add a WAF to the diagram"). Not for Mermaid diagrams inside docs, sequence diagrams or ERDs.
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Isometric architecture
@@ -29,7 +29,7 @@ The board is a grid seen from above: `x` grows towards the lower right of the sc
 - **Zones are nested rectangles**, listed outermost first. A zone's label sits on its lower-left edge: leave about 2.5 units after the last piece there, or move it with `labelX`.
 - **Regional services** go in a band behind the network (negative y), **storage** in a band in front (high y), and third parties outside the account.
 - Pieces an edge reaches from behind (from lower x or lower y) need about 0.9 free units before them, or they hide the arrow head.
-- **Past about 30 pieces, make two diagrams** (overview and network, for example).
+- **There is no limit on pieces.** Past about 30 the full view gets crowded on a laptop, so say it once and ask whether the user wants one large diagram to zoom and pan, or one per area. If they want it large, or already asked for it, build it whole: never split, merge or drop pieces on your own. In a large one, give every area its flow, since flows zoom in and stay readable.
 
 ## Spec
 

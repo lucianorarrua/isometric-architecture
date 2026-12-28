@@ -1,6 +1,6 @@
 # isometric-architecture
 
-An agent skill that draws your cloud architecture as an interactive isometric diagram. Your coding agent reads the project (infrastructure docs, Terraform, compose files, or what you tell it) and produces one HTML file you can open in a meeting.
+An agent skill that draws your architecture as an interactive isometric diagram: AWS out of the box, and any other cloud, on-premises or product setup with generic icons or your own. Your coding agent reads the project (infrastructure docs, Terraform, compose files, or what you tell it) and produces one HTML file you can open in a meeting.
 
 ![Walking through the guided flows of a fictional online store](docs/demo.gif)
 
@@ -107,8 +107,8 @@ python3 scripts/iso.py check store.html shots --png store.png
 
 ## Limits
 
-- Past about 30 pieces a diagram stops reading at a glance. Make two.
-- Only AWS icons and a few generic ones are built in. For Azure, GCP or a product logo, point a piece at your own SVG with `"icon": "file:logo.svg"`.
+- There is no maximum size, but past about 30 pieces the full view gets crowded on a laptop and you move around by zooming and panning. The agent tells you and asks before going on. Guided flows stay readable at any size, because they zoom in. Tested with 500 pieces, where zooming the full view is noticeably less smooth.
+- The renderer is not tied to a cloud, but AWS is the only provider whose icons it fetches for you. Generic icons (server, database, app, phone and others) are built in. For Azure, Google Cloud, Kubernetes or a product logo, point a piece at your own SVG with `"icon": "file:logo.svg"`.
 - The agent places the pieces, so a new diagram takes a couple of review rounds.
 - The page's own buttons are available in English and Spanish (`"lang"`). Your names and texts can be in any language.
 - The HTML contains everything you wrote in the spec. Review it before sending it outside your team.

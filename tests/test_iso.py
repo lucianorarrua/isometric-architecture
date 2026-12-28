@@ -61,6 +61,23 @@ class SpecTest(unittest.TestCase):
         self.assertWarning(add([3, 3]), "has no edge and is in no flow")
         self.assertWarning(lambda d: d["zones"][0].update(label="A label far too long for a zone this narrow"), "widen the zone")
 
+    def test_large_diagrams_warn_but_build(self):
+        def change(d):
+            d["zones"], d["flows"] = [], []
+            d["pieces"] = [{"id": f"p{k}", "name": f"P{k}", "category": "compute", "icon": "glyph:app", "at": [k % 10 * 4, k // 10 * 4]} for k in range(100)]
+            d["edges"] = [{"from": f"p{k}", "to": f"p{k + 1}"} for k in range(100) if k % 10 != 9]
+        s = self.load(change)
+        self.assertEqual(s.errors, [])
+        self.assertTrue(any("100 pieces" in w for w in s.warnings))
+        self.assertEqual(s.html().count('class="node"'), 100)
+
+    def test_pieces_behind_are_drawn_first(self):
+        def change(d):
+            d["pieces"].append({"id": "long", "name": "L", "category": "network", "shape": "long", "length": 5, "icon": "glyph:app", "at": [3, -4]})
+        order = self.load(change).order()
+        self.assertLess(order.index("a"), order.index("long"))
+        self.assertLess(order.index("long"), order.index("b"))
+
     def test_rejects_unsafe_svg(self):
         for i, body in enumerate(("<script>1</script>", '<path onload="x()"/>', '<use href="https://example.com/a.svg#b"/>', '<path fill="url(https://example.com)"/>')):
             (self.dir / f"{i}.svg").write_text(f'<svg viewBox="0 0 1 1">{body}</svg>', encoding="utf-8")

@@ -1,7 +1,7 @@
 {
   "name": "isometric-architecture",
   "description": "Interactive isometric architecture diagrams, drawn by your coding agent from your project's own docs and infrastructure code.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": { "name": "Luciano Arrúa", "url": "https://github.com/lucianorarrua" },
   "homepage": "https://github.com/lucianorarrua/isometric-architecture",
   "repository": "https://github.com/lucianorarrua/isometric-architecture",
