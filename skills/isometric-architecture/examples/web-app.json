@@ -1,0 +1,40 @@
+{
+  "title": "Example shop · Production on AWS",
+  "subtitle": "Reference spec for the isometric-architecture skill",
+  "lang": "en",
+  "zones": [
+    {"id": "aws", "style": "account", "rect": [-0.6, -0.6, 21, 14.6], "label": "AWS account · us-east-1"},
+    {"id": "edge", "style": "purple", "rect": [0.2, 0.2, 4.4, 13], "label": "Edge and login"},
+    {"id": "vpc", "style": "network", "rect": [5.4, 0.2, 20, 11.6], "label": "VPC"},
+    {"id": "private", "style": "private", "rect": [5.8, 0.8, 19.6, 10.4], "label": "Private subnets"},
+    {"id": "ecs", "style": "compute", "rect": [9.6, 1.2, 13.6, 9.2], "label": "ECS Fargate"}
+  ],
+  "pieces": [
+    {"id": "users", "name": "Customers", "sub": "browser", "category": "external", "shape": "person", "at": [-5, 4.4], "text": "Anyone buying in the shop."},
+    {"id": "assets", "name": "S3", "sub": "web files", "category": "storage", "shape": "cylinder", "icon": "AmazonSimpleStorageService", "at": [1.4, 0.8], "zone": "edge", "text": "Static files of the web app."},
+    {"id": "cdn", "name": "CloudFront", "sub": "CDN", "category": "network", "icon": "AmazonCloudFront", "at": [1.4, 4.4], "zone": "edge", "text": "The only public entrance."},
+    {"id": "login", "name": "Cognito", "sub": "login", "category": "security", "icon": "AmazonCognito", "at": [1.4, 8.6], "zone": "edge", "text": "Signs customers in."},
+    {"id": "alb", "name": "Load balancer", "sub": "ALB", "category": "network", "shape": "long", "length": 4.5, "icon": "ElasticLoadBalancing", "at": [6.8, 2.9], "zone": "private", "text": "Spreads requests across the API."},
+    {"id": "api", "name": "API", "sub": "2 tasks", "category": "compute", "icon": "AWSFargate", "at": [10.8, 4.4], "zone": "ecs", "text": "Business logic."},
+    {"id": "db", "name": "PostgreSQL", "sub": "Multi-AZ", "category": "database", "shape": "cylinder", "icon": "AmazonRDS", "at": [16.4, 4.4], "zone": "private", "text": "Orders and catalogue."},
+    {"id": "mail", "name": "Email provider", "sub": "receipts", "category": "external", "icon": "glyph:mail", "at": [11.45, -5], "text": "Sends the receipts."}
+  ],
+  "edges": [
+    {"from": "users", "to": "cdn"},
+    {"from": "cdn", "to": "assets", "category": "network"},
+    {"from": "users", "to": "login", "via": [[-2, 5.15], [-2, 9.35]]},
+    {"from": "cdn", "to": "alb"},
+    {"from": "alb", "to": "api", "category": "network"},
+    {"from": "ecs", "to": "db"},
+    {"from": "ecs", "to": "mail"}
+  ],
+  "flows": [
+    {"name": "Browse", "title": "A customer opens the shop", "steps": [
+      {"text": "The browser reaches CloudFront.", "edges": ["users-cdn"]},
+      {"text": "CloudFront serves the web files from S3.", "edges": ["cdn-assets"]}]},
+    {"name": "Order", "title": "A customer places an order", "steps": [
+      {"text": "They sign in.", "edges": ["users-login"]},
+      {"text": "The order reaches the API.", "edges": ["users-cdn", "cdn-alb", "alb-api"]},
+      {"text": "It is stored and the receipt goes out.", "edges": ["ecs-db", "ecs-mail"]}]}
+  ]
+}

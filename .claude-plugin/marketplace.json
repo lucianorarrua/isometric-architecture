@@ -1,0 +1,8 @@
+{
+  "name": "isometric-architecture",
+  "description": "Isometric architecture diagrams for Claude Code",
+  "owner": { "name": "Luciano Arrúa" },
+  "plugins": [
+    { "name": "isometric-architecture", "source": "./", "description": "Interactive isometric architecture diagrams, drawn by your coding agent." }
+  ]
+}

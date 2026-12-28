@@ -1,0 +1,75 @@
+{
+  "title": "Acme Store · Production on AWS",
+  "subtitle": "Fictional architecture",
+  "lang": "en",
+  "zones": [
+    {"id": "aws", "style": "account", "rect": [-0.8, -5.2, 26, 25], "label": "AWS account · eu-west-1"},
+    {"id": "edge", "style": "purple", "rect": [0.3, -0.4, 4.6, 17], "label": "Edge and login"},
+    {"id": "services", "style": "pink", "rect": [7.8, -4.6, 25, -0.6], "label": "AWS services", "labelX": 10.4},
+    {"id": "vpc", "style": "network", "rect": [5.6, 0.2, 24.6, 18.2], "label": "VPC"},
+    {"id": "zone-a", "style": "az", "rect": [6, 1, 24.2, 8.8], "label": "Zone A", "labelX": 22},
+    {"id": "zone-b", "style": "az", "rect": [6, 9.2, 24.2, 17], "label": "Zone B", "labelX": 22},
+    {"id": "private-a", "style": "private", "rect": [6.25, 1.3, 23.9, 7.8]},
+    {"id": "private-b", "style": "private", "rect": [6.25, 9.5, 23.9, 16], "label": "Private subnets"},
+    {"id": "ecs", "style": "compute", "rect": [9.6, 2.2, 16.2, 14.6], "label": "ECS Fargate"},
+    {"id": "storage", "style": "green", "rect": [10.8, 19.4, 16.2, 24], "label": "Storage"}
+  ],
+  "pieces": [
+    {"id": "shoppers", "name": "Shoppers", "sub": "browser", "category": "external", "shape": "person", "at": [-6, 7.4], "text": "People browsing and buying in the store."},
+    {"id": "github", "name": "GitHub Actions", "sub": "CI/CD", "category": "external", "color": "#24292f", "icon": "glyph:deploy", "at": [9.15, -10], "text": "Builds, tests and publishes every release."},
+    {"id": "inbox", "name": "Customer inbox", "sub": "order emails", "category": "external", "icon": "glyph:mail", "at": [21.4, -10], "text": "Where the order confirmation arrives."},
+    {"id": "payments", "name": "Payment gateway", "sub": "card payments", "category": "external", "icon": "glyph:globe", "at": [29.4, 12.9], "text": "A third party charges the card. Card numbers never reach the store."},
+    {"id": "dns", "name": "Route 53", "sub": "DNS", "category": "network", "icon": "AmazonRoute53", "at": [1.5, 0.4], "zone": "edge", "text": "Resolves the store's domain."},
+    {"id": "web", "name": "S3 web", "sub": "storefront", "category": "storage", "shape": "cylinder", "icon": "AmazonSimpleStorageService", "at": [1.5, 3.9], "zone": "edge", "text": "Static files of the storefront."},
+    {"id": "cdn", "name": "CloudFront", "sub": "CDN", "category": "network", "icon": "AmazonCloudFront", "at": [1.5, 7.4], "zone": "edge", "text": "The only public entrance. Caches the storefront close to each shopper."},
+    {"id": "login", "name": "Cognito", "sub": "accounts", "category": "security", "icon": "AmazonCognito", "at": [1.5, 12.4], "zone": "edge", "text": "Signs shoppers in and issues their session."},
+    {"id": "ecr", "name": "ECR", "sub": "images", "category": "compute", "icon": "AmazonElasticContainerRegistry", "at": [9.15, -3.8], "zone": "services", "text": "Stores the image of each release."},
+    {"id": "queue", "name": "SQS", "sub": "paid orders", "category": "integration", "icon": "AmazonSimpleQueueService", "at": [14.2, -3.8], "zone": "services", "text": "Holds paid orders until they are processed, so a slow email never slows a purchase."},
+    {"id": "worker", "name": "Lambda", "sub": "confirmations", "category": "compute", "icon": "AWSLambda", "at": [17.8, -3.8], "zone": "services", "text": "Writes the confirmation for each paid order."},
+    {"id": "mail", "name": "SES", "sub": "email", "category": "security", "icon": "AmazonSimpleEmailService", "at": [21.4, -3.8], "zone": "services", "text": "Delivers the emails."},
+    {"id": "alb", "name": "Load balancer", "sub": "internal ALB", "category": "network", "shape": "long", "length": 6, "icon": "ElasticLoadBalancing", "at": [6.8, 5.15], "text": "Spreads requests across both zones.", "zone": "vpc"},
+    {"id": "shop-a", "name": "Shop API", "sub": "zone A", "category": "compute", "icon": "AWSFargate", "at": [10.5, 3.4], "zone": "ecs", "text": "Catalogue, cart and search."},
+    {"id": "orders-a", "name": "Orders", "sub": "zone A", "category": "compute", "icon": "AWSFargate", "at": [13.8, 3.4], "zone": "ecs", "text": "Checkout and order history."},
+    {"id": "shop-b", "name": "Shop API", "sub": "zone B", "category": "compute", "icon": "AWSFargate", "at": [10.5, 10.4], "zone": "ecs", "text": "Second copy, so the store survives losing a zone."},
+    {"id": "orders-b", "name": "Orders", "sub": "zone B", "category": "compute", "icon": "AWSFargate", "at": [13.8, 10.4], "zone": "ecs", "text": "Second copy, so checkout survives losing a zone."},
+    {"id": "cache", "name": "ElastiCache", "sub": "hot products", "category": "database", "icon": "AmazonElastiCache", "at": [19.2, 2.1], "zone": "private-a", "text": "Answers the most visited products without touching the database."},
+    {"id": "db", "name": "PostgreSQL", "sub": "primary", "category": "database", "shape": "cylinder", "icon": "AmazonRDS", "at": [19.2, 5.7], "zone": "private-a", "text": "Products, carts and orders."},
+    {"id": "standby", "name": "PostgreSQL", "sub": "standby", "category": "database", "shape": "cylinder", "icon": "AmazonRDS", "at": [19.2, 10.4], "zone": "private-b", "text": "Synchronous copy that takes over if the primary fails."},
+    {"id": "photos", "name": "S3 photos", "sub": "product images", "category": "storage", "shape": "cylinder", "icon": "AmazonSimpleStorageService", "at": [12.2, 20.3], "zone": "storage", "text": "Original product photos."}
+  ],
+  "edges": [
+    {"from": "shoppers", "to": "cdn"},
+    {"from": "cdn", "to": "web", "category": "network"},
+    {"from": "cdn", "to": "alb"},
+    {"from": "alb", "to": "shop-a", "via": [[8.9, 8.15], [8.9, 4.15]], "category": "network"},
+    {"from": "alb", "to": "shop-b", "via": [[8.9, 8.15], [8.9, 11.15]], "category": "network"},
+    {"from": "ecs", "to": "cache"},
+    {"from": "ecs", "to": "db"},
+    {"from": "db", "to": "standby"},
+    {"from": "ecs", "to": "photos"},
+    {"from": "ecs", "to": "payments"},
+    {"from": "ecs", "to": "queue"},
+    {"from": "queue", "to": "worker", "category": "integration"},
+    {"from": "worker", "to": "mail", "category": "integration"},
+    {"from": "mail", "to": "inbox", "category": "integration"},
+    {"from": "shoppers", "to": "login", "via": [[-3, 8.15], [-3, 13.15]]},
+    {"from": "github", "to": "ecr", "category": "external"},
+    {"from": "ecr", "to": "ecs", "category": "external"}
+  ],
+  "flows": [
+    {"name": "Browse", "title": "A shopper looks for a product", "steps": [
+      {"text": "The browser reaches CloudFront, which serves the storefront from S3.", "edges": ["shoppers-cdn", "cdn-web"], "pieces": ["dns"]},
+      {"text": "Searches go through the load balancer to the Shop API.", "edges": ["cdn-alb", "alb-shop-a", "alb-shop-b"]},
+      {"text": "Popular products come from the cache, the rest from the database.", "edges": ["ecs-cache", "ecs-db"]}]},
+    {"name": "Buy", "title": "A shopper places an order", "pieces": ["orders-a", "orders-b"], "steps": [
+      {"text": "The payment gateway charges the card.", "edges": ["ecs-payments"]},
+      {"text": "The order is saved and copied to the other zone.", "edges": ["ecs-db", "db-standby"]},
+      {"text": "It waits in a queue, so checkout ends right away.", "edges": ["ecs-queue"]},
+      {"text": "A function sends the confirmation email.", "edges": ["queue-worker", "worker-mail", "mail-inbox"]}]},
+    {"name": "Sign in", "title": "A shopper signs in", "steps": [
+      {"text": "Cognito checks the account and issues the session.", "edges": ["shoppers-login"]}]},
+    {"name": "Release", "title": "The team ships a version", "pieces": ["shop-a", "shop-b", "orders-a", "orders-b"], "steps": [
+      {"text": "GitHub Actions tests the change and publishes the image.", "edges": ["github-ecr"]},
+      {"text": "ECS replaces the copies one at a time, with no downtime.", "edges": ["ecr-ecs"]}]}
+  ]
+}
